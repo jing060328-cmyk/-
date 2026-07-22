@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泰完美 · 辦公室訂餐單</title>
+<style>
+  :root{
+    --cream:#FBF3E4;
+    --paper:#FFFDF8;
+    --ink:#2B2118;
+    --ink-soft:#6b5c4d;
+    --magenta:#D91C6C;
+    --magenta-dark:#A9105A;
+    --gold:#C99A3B;
+    --green:#1F5F4A;
+    --line:#e7dcc7;
+    --shadow: 0 6px 18px rgba(43,33,24,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 80px;}
+
+  /* Header */
+  header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:22px 22px 20px;
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute;
+    right:-40px;top:-40px;
+    width:140px;height:140px;
+    background:radial-gradient(circle, var(--gold) 0%, transparent 70%);
+    opacity:.25;
+  }
+  .elephant{
+    width:56px;height:56px;flex:none;
+    color:var(--ink);
+  }
+  header h1{
+    margin:0;
+    font-size:26px;
+    letter-spacing:1px;
+    color:var(--magenta-dark);
+    font-weight:900;
+  }
+  header .sub{
+    margin:2px 0 0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+
+  .stamp{
+    display:inline-block;
+    font-size:11px;
+    color:var(--green);
+    border:1.5px solid var(--green);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-left:auto;
+    white-space:nowrap;
+    transform:rotate(-3deg);
+    font-weight:700;
+  }
+
+  /* Section titles */
+  .section-title{
+    background:var(--magenta);
+    color:#fff;
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:4px;
+    padding:9px 16px;
+    border-radius:10px;
+    margin:22px 0 10px;
+    display:inline-block;
+  }
+
+  /* Name input card */
+  .card{
+    background:var(--paper);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:18px 18px 20px;
+    margin-bottom:16px;
+  }
+  label.field-label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    display:block;
+    margin-bottom:6px;
+  }
+  input[type="text"]{
+    width:100%;
+    padding:11px 14px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    font-size:16px;
+    font-family:inherit;
+    background:#fffefb;
+    color:var(--ink);
+  }
+  input[type="text"]:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+
+  /* Menu grid */
+  .item-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:11px 4px;
+    border-bottom:1px dashed var(--line);
+  }
+  .item-row:last-child{border-bottom:none;}
+  .item-name{font-size:15px;font-weight:600;}
+  .item-price{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .item-meta{display:flex;flex-direction:column;}
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    background:var(--cream);
+    border-radius:999px;
+    padding:4px;
+    flex:none;
+  }
+  .stepper button{
+    width:30px;height:30px;
+    border-radius:999px;
+    border:none;
+    background:#fff;
+    color:var(--magenta-dark);
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 1px 3px rgba(0,0,0,0.12);
+  }
+  .stepper button:active{transform:scale(0.92);}
+  .stepper .qty{
+    width:30px;
+    text-align:center;
+    font-weight:800;
+    font-size:15px;
+  }
+
+  /* Ticket / cart summary (signature element) */
+  .ticket{
+    background:var(--paper);
+    border-radius:2px;
+    position:relative;
+    padding:20px 22px 22px;
+    box-shadow:var(--shadow);
+    margin:18px 0;
+    border-top:3px dashed var(--magenta);
+    border-bottom:3px dashed var(--magenta);
+  }
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    width:100%;
+    height:0;
+  }
+  .ticket h3{
+    margin:0 0 10px;
+    font-size:14px;
+    letter-spacing:2px;
+    color:var(--magenta-dark);
+    font-weight:800;
+  }
+  .ticket-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    padding:5px 0;
+    border-bottom:1px dotted var(--line);
+  }
+  .ticket-empty{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    padding:8px 0;
+  }
+  .ticket-total{
+    display:flex;
+    justify-content:space-between;
+    font-weight:800;
+    font-size:16px;
+    padding-top:10px;
+    color:var(--ink);
+  }
+
+  .btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--magenta);
+    color:#fff;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:2px;
+    cursor:pointer;
+    margin-top:12px;
+    transition:background .15s;
+  }
+  .btn:hover{background:var(--magenta-dark);}
+  .btn:disabled{background:#cbb;cursor:not-allowed;opacity:.5;}
+  .btn.secondary{
+    background:transparent;
+    color:var(--magenta-dark);
+    border:1.5px solid var(--magenta);
+  }
+  .btn.secondary:hover{background:rgba(217,28,108,0.06);}
+  .btn.green{background:var(--green);}
+  .btn.green:hover{background:#164a38;}
+
+  /* Orders list */
+  .order-entry{
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .order-entry .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .order-entry .who{
+    font-weight:800;
+    font-size:15.5px;
+    color:var(--magenta-dark);
+  }
+  .order-entry .time{
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .order-entry .items{
+    font-size:13.5px;
+    color:var(--ink);
+    margin-top:6px;
+    line-height:1.7;
+  }
+  .order-entry .foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:8px;
+  }
+  .order-entry .total{font-weight:800;color:var(--green);}
+  .del-btn{
+    background:none;
+    border:none;
+    color:#b04;
+    font-size:12.5px;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+
+  /* Summary table */
+  table.summary{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  table.summary th, table.summary td{
+    padding:8px 6px;
+    text-align:left;
+    border-bottom:1px solid var(--line);
+  }
+  table.summary th{
+    color:var(--ink-soft);
+    font-size:12px;
+    letter-spacing:1px;
+  }
+  table.summary td.qty, table.summary th.qty{text-align:center;width:60px;}
+  table.summary td.price, table.summary th.price{text-align:right;width:80px;}
+
+  .grand-total{
+    display:flex;
+    justify-content:space-between;
+    font-size:18px;
+    font-weight:900;
+    padding-top:14px;
+    color:var(--magenta-dark);
+  }
+
+  .empty-note{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    padding:20px 0;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 20px;
+    border-radius:999px;
+    font-size:13.5px;
+    opacity:0;
+    pointer-events:none;
+    transition:all .25s;
+    z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .cat-group{margin-bottom:6px;}
+  .footer-note{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:28px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="elephant" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 70 Q15 55 25 45 Q20 30 35 25 Q50 18 62 28 Q72 22 78 32 Q84 40 78 48 Q82 55 76 60 L74 70 Q70 75 65 70 L64 60 Q55 65 46 62 L44 72 Q40 76 36 72 L35 62 Q26 66 20 70 Z" stroke="currentColor" stroke-width="2.5" fill="none"/>
+      <circle cx="55" cy="34" r="2.2" fill="currentColor"/>
+    </svg>
+    <div>
+      <h1>泰完美 <span style="font-size:14px;color:var(--ink-soft);font-weight:600;">辦公室訂餐單</span></h1>
+      <p class="sub">地址：西湖捷運站2F, 62號攤位　訂購電話：0908995860 / 0986908860 / 0986556720</p>
+    </div>
+    <span class="stamp">今日開放訂餐</span>
+  </header>
+
+  <div class="card">
+    <label class="field-label" for="nameInput">你的姓名</label>
+    <input type="text" id="nameInput" placeholder="輸入姓名，例如：小明" autocomplete="off">
+  </div>
+
+  <div id="menu"></div>
+
+  <div class="ticket">
+    <h3>本次選購 · 訂單小票</h3>
+    <div id="cartLines"><div class="ticket-empty">尚未選擇任何餐點</div></div>
+    <div class="ticket-total"><span>小計</span><span id="cartTotal">$0</span></div>
+    <button class="btn" id="submitBtn" disabled>送出訂單</button>
+  </div>
+
+  <div class="section-title">訂單總覽</div>
+  <div id="ordersList"></div>
+
+  <div class="section-title">彙整統計（供統一叫貨 / 電話訂購）</div>
+  <div class="card">
+    <table class="summary" id="summaryTable">
+      <thead>
+        <tr><th>品項</th><th class="qty">數量</th><th class="price">金額</th></tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+    <div class="grand-total"><span>總計</span><span id="grandTotal">$0</span></div>
+    <button class="btn secondary" id="copyBtn">複製統計清單（傳給店家 / Line 群組）</button>
+    <button class="btn green" id="clearBtn">清空所有訂單（重新開始統計）</button>
+  </div>
+
+  <p class="footer-note">此頁面資料儲存在雲端，同事透過同一個連結開啟都能看到彼此的訂單。</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MENU = [
+  { cat: "泰式乾炒", items: [
+    ["牛肉炒麵",100],["雞肉炒麵",100],["鳳梨炒飯",110],["牛肉炒飯",110],
+    ["香辣雞炒飯",110],["牛肉炒河粉",120],["雞肉炒河粉",120]
+  ]},
+  { cat: "泰式特色主菜", items: [
+    ["泰式辣味牛肉飯",130],["泰式辣味雞肉飯",130],["泰式打拋雞肉飯",130],
+    ["泰式打拋豬肉飯",130],["泰式綠咖哩雞肉飯",130],["泰式椒麻雞飯",160],["泰式咖哩雞腿飯",160]
+  ]},
+  { cat: "熱炒", items: [
+    ["蝦醬高麗菜(空心菜)",100],["椒麻雞",120],["泰式打拋雞(豬)肉",160],
+    ["椰汁炒牛肉",160],["椰汁炒雞肉",160],["咖哩炒蝦",190]
+  ]},
+  { cat: "湯麵、河粉", items: [
+    ["鮮牛肉河粉",110],["蛤蠣牛肉河粉",110],["蛤蠣豬肉河粉",110],
+    ["泰式酸辣牛肉河粉",110],["泰式酸辣豬肉河粉",110],["海鮮河粉",150],
+    ["泰式酸辣海鮮河粉",170],["泰式酸辣蝦河粉",170]
+  ]},
+  { cat: "套餐（含蛤蜊湯）", items: [
+    ["牛肉炒麵+蛤蜊湯",125],["香辣雞炒飯+蛤蜊湯",135],["牛肉炒河粉+蛤蜊湯",145],
+    ["辣味雞(牛)肉飯+蛤蜊湯",155],["泰式打拋豬(雞)肉飯+蛤蜊湯",155],
+    ["泰式綠咖哩雞飯+蛤蜊湯",155],["泰式咖哩雞腿飯+蛤蜊湯",185],["泰式椒麻雞飯+蛤蜊湯",185]
+  ]}
+];
+
+let cart = {}; // name -> {qty, price}
+let orders = [];
+const ORDERS_KEY = "orders-all";
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function renderMenu(){
+  const menuEl = document.getElementById('menu');
+  menuEl.innerHTML = '';
+  MENU.forEach(group=>{
+    const gEl = document.createElement('div');
+    gEl.className = 'cat-group';
+    const title = document.createElement('div');
+    title.className = 'section-title';
+    title.textContent = group.cat;
+    gEl.appendChild(title);
+    const card = document.createElement('div');
+    card.className = 'card';
+    group.items.forEach(([name, price])=>{
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <div class="item-meta">
+          <div class="item-name">${name}</div>
+          <div class="item-price">$${price}</div>
+        </div>
+        <div class="stepper">
+          <button data-action="dec" data-name="${name}" data-price="${price}">−</button>
+          <span class="qty" id="qty-${cssSafe(name)}">0</span>
+          <button data-action="inc" data-name="${name}" data-price="${price}">+</button>
+        </div>
+      `;
+      card.appendChild(row);
+    });
+    gEl.appendChild(card);
+    menuEl.appendChild(gEl);
+  });
+
+  menuEl.querySelectorAll('button[data-action]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const name = btn.dataset.name;
+      const price = Number(btn.dataset.price);
+      const action = btn.dataset.action;
+      if(!cart[name]) cart[name] = {qty:0, price};
+      if(action === 'inc') cart[name].qty++;
+      else cart[name].qty = Math.max(0, cart[name].qty - 1);
+      if(cart[name].qty === 0) delete cart[name];
+      document.getElementById(`qty-${cssSafe(name)}`).textContent = cart[name] ? cart[name].qty : 0;
+      renderCart();
+    });
+  });
+}
+
+function cssSafe(s){
+  return s.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_');
+}
+
+function renderCart(){
+  const linesEl = document.getElementById('cartLines');
+  const entries = Object.entries(cart);
+  if(entries.length === 0){
+    linesEl.innerHTML = '<div class="ticket-empty">尚未選擇任何餐點</div>';
+  } else {
+    linesEl.innerHTML = entries.map(([name, v])=>`
+      <div class="ticket-line"><span>${name} × ${v.qty}</span><span>$${v.qty * v.price}</span></div>
+    `).join('');
+  }
+  const total = entries.reduce((sum,[,v])=>sum + v.qty*v.price, 0);
+  document.getElementById('cartTotal').textContent = `$${total}`;
+  updateSubmitState();
+}
+
+function updateSubmitState(){
+  const name = document.getElementById('nameInput').value.trim();
+  const hasItems = Object.keys(cart).length > 0;
+  document.getElementById('submitBtn').disabled = !(name && hasItems);
+}
+
+async function loadOrders(){
+  try{
+    const res = await window.storage.get(ORDERS_KEY, true);
+    orders = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    orders = [];
+  }
+  renderOrders();
+  renderSummary();
+}
+
+async function saveOrders(){
+  try{
+    const result = await window.storage.set(ORDERS_KEY, JSON.stringify(orders), true);
+    if(!result){
+      toast('儲存失敗，請再試一次');
+      return false;
+    }
+    return true;
+  }catch(e){
+    toast('儲存失敗，請再試一次');
+    return false;
+  }
+}
+
+function renderOrders(){
+  const el = document.getElementById('ordersList');
+  if(orders.length === 0){
+    el.innerHTML = '<div class="empty-note">目前還沒有人訂餐，成為第一位吧！</div>';
+    return;
+  }
+  el.innerHTML = orders.map(o=>{
+    const itemsHtml = o.items.map(it=>`${it.name} × ${it.qty}`).join('　');
+    const total = o.items.reduce((s,it)=>s+it.qty*it.price,0);
+    return `
+      <div class="order-entry">
+        <div class="top">
+          <span class="who">${escapeHtml(o.name)}</span>
+          <span class="time">${o.time}</span>
+        </div>
+        <div class="items">${itemsHtml}</div>
+        <div class="foot">
+          <span class="total">$${total}</span>
+          <button class="del-btn" data-id="${o.id}">刪除此筆訂單</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  el.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      orders = orders.filter(o => o.id !== btn.dataset.id);
+      const ok = await saveOrders();
+      if(ok){ renderOrders(); renderSummary(); toast('已刪除該筆訂單'); }
+    });
+  });
+}
+
+function renderSummary(){
+  const tally = {}; // name -> {qty, price}
+  orders.forEach(o=>{
+    o.items.forEach(it=>{
+      if(!tally[it.name]) tally[it.name] = {qty:0, price: it.price};
+      tally[it.name].qty += it.qty;
+    });
+  });
+  const body = document.getElementById('summaryBody');
+  const entries = Object.entries(tally);
+  if(entries.length === 0){
+    body.innerHTML = '<tr><td colspan="3" style="color:var(--ink-soft);padding:16px 0;">目前尚無訂單資料</td></tr>';
+  } else {
+    body.innerHTML = entries.map(([name,v])=>`
+      <tr><td>${name}</td><td class="qty">${v.qty}</td><td class="price">$${v.qty*v.price}</td></tr>
+    `).join('');
+  }
+  const grand = entries.reduce((s,[,v])=>s+v.qty*v.price,0);
+  document.getElementById('grandTotal').textContent = `$${grand}`;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('nameInput').addEventListener('input', updateSubmitState);
+
+document.getElementById('submitBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('nameInput').value.trim();
+  if(!name || Object.keys(cart).length === 0) return;
+  const items = Object.entries(cart).map(([n,v])=>({name:n, qty:v.qty, price:v.price}));
+  const now = new Date();
+  const time = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const entry = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, items, time };
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '送出中...';
+
+  orders.push(entry);
+  const ok = await saveOrders();
+  btn.textContent = '送出訂單';
+
+  if(ok){
+    cart = {};
+    renderMenu();
+    renderCart();
+    renderOrders();
+    renderSummary();
+    toast(`已送出 ${name} 的訂單！`);
+  } else {
+    orders.pop();
+  }
+});
+
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+  const tally = {};
+  orders.forEach(o=> o.items.forEach(it=>{
+    if(!tally[it.name]) tally[it.name] = {qty:0, price: it.price};
+    tally[it.name].qty += it.qty;
+  }));
+  const lines = Object.entries(tally).map(([name,v])=>`${name} x${v.qty}　$${v.qty*v.price}`);
+  const grand = Object.values(tally).reduce((s,v)=>s+v.qty*v.price,0);
+  const text = `【泰完美 訂餐統計】\n` + lines.join('\n') + `\n----------\n總計：$${grand}\n人數：${orders.length}`;
+  navigator.clipboard.writeText(text).then(()=>{
+    toast('已複製統計清單！');
+  }).catch(()=>{
+    toast('複製失敗，請手動選取');
+  });
+});
+
+document.getElementById('clearBtn').addEventListener('click', async ()=>{
+  if(!confirm('確定要清空所有人的訂單紀錄嗎？此動作無法復原。')) return;
+  orders = [];
+  const ok = await saveOrders();
+  if(ok){
+    renderOrders();
+    renderSummary();
+    toast('已清空所有訂單');
+  }
+});
+
+renderMenu();
+renderCart();
+loadOrders();
+</script>
+</body>
+</html>
